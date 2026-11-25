@@ -9,11 +9,11 @@ public class ScoreUI : MonoBehaviour
 
     void Start()
     {
-        score.text += 0;
+        score.text += GenericManager.Instance.score;
     }
 
     void Update()
     {
-        
+        score.text = "Score: " + GenericManager.Instance.score; 
     }
 }
