@@ -1,41 +1,46 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
-public class Singleton<T> : MonoBehaviour where T   : MonoBehaviour
+public class Singleton<T> : MonoBehaviour where T : MonoBehaviour
 {
+    private static readonly object _threadlock = new object();
+    private static bool _isQuitting = false;
+
     private static T _instance;
     public static T Instance
     {
         get
         {
+            if (_isQuitting)
+            {
+                return null;
+            }
+
             if (_instance == null)
             {
                 _instance = FindAnyObjectByType<T>();
 
-                if (_instance == null)
+                lock (_threadlock)
                 {
-                    var singletonGO = new GameObject();
-                    singletonGO.name = typeof(T).Name + " (Persists)";
-                    _instance = singletonGO.AddComponent<T>();
+                    if (_instance == null)
+                    {
+                        var singletonGO = new GameObject();
+                        singletonGO.name = typeof(T).Name + " (Persists)";
+                        _instance = singletonGO.AddComponent<T>();
 
-                    DontDestroyOnLoad(singletonGO);
-                    Debug.Log("New instance created!");
+                        DontDestroyOnLoad(singletonGO);
+                        Debug.Log("New instance created!");
+                    }
                 }
             }
             return _instance;
         }
     }
 
-    // Start is called before the first frame update
-    void Start()
+    public void OnDestroy()
     {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
+        _isQuitting = true;
     }
 }

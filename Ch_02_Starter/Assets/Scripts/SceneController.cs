@@ -9,6 +9,6 @@ public class SceneController : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        start.onClick.AddListener(GenericManager.Instance.StartGame);
+        start.onClick.AddListener(SOManager.Instance.StartGame);
     }
 }
